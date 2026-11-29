@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _t('atlas_title') }} - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Attractive Page Heading -->
+  <div class="text-center mb-4">
+    <div class="hero-trust-badge mb-2">
+      <i class="bi bi-journal-medical text-teal"></i>
+      <span>Comprehensive Pharmacopoeia Directory</span>
+    </div>
+    <h1 class="h3 fw-bold text-dark mb-1">{{ _t('atlas_title') }}</h1>
+    <p class="text-muted mb-0 mx-auto" style="max-width: 650px;">{{ _t('atlas_subtitle') }}</p>
+  </div>
+
+  <!-- A to Z Alphabetical Filter Bar -->
+  <div class="atlas-letter-bar mb-4">
+    <a href="{{ url_for('atlas.directory', category=selected_category, manufacturer=selected_manufacturer, q=search_q) }}"
+       class="letter-pill {% if not current_letter %}active{% endif %}" style="width: 54px;">
+      {{ _t('all_letters') }}
+    </a>
+    {% for l in letters %}
+      <a href="{{ url_for('atlas.directory', letter=l, category=selected_category, manufacturer=selected_manufacturer, q=search_q) }}"
+         class="letter-pill {% if current_letter == l %}active{% endif %}"
+         title="{{ letter_counts[l] }} medicines starting with {{ l }}">
+        {{ l }}
+      </a>
+    {% endfor %}
+  </div>
+
+  <!-- Search & Filter Controls -->
+  <div class="bg-white p-3 p-md-4 rounded-4 border shadow-sm mb-4">
+    <form action="{{ url_for('atlas.directory') }}" method="GET" class="row g-2 align-items-center">
+      {% if current_letter %}
+        <input type="hidden" name="letter" value="{{ current_letter }}">
+      {% endif %}
+
+      <!-- Search in Atlas -->
+      <div class="col-12 col-md-5 search-box-wrapper">
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input
+            type="text"
+            name="q"
+            class="form-control medicine-autocomplete-input border-start-0 ps-0"
+            placeholder="Search within Atlas (e.g. Paracetamol, Dolo)..."
+            value="{{ search_q or '' }}"
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="col-6 col-md-3">
+        <select name="category" class="form-select">
+          <option value="">{{ _t('all_categories') }}</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>
+              {{ cat.get_name(current_lang) }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Manufacturer Filter -->
+      <div class="col-6 col-md-3">
+        <select name="manufacturer" class="form-select">
+          <option value="">{{ _t('all_manufacturers') }}</option>
+          {% for m in manufacturers %}
+            <option value="{{ m.id }}" {% if selected_manufacturer == m.id %}selected{% endif %}>
+              {{ m.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Filter Submit Button -->
+      <div class="col-12 col-md-1 d-grid">
+        <button type="submit" class="btn btn-teal text-white fw-bold" style="background-color: var(--color-secondary);">
+          <i class="bi bi-funnel"></i>
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Responsive Medicine Card Grid -->
+  {% if medicines %}
+    <div class="row g-3">
+      {% for med in medicines %}
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <a href="{{ url_for('medicine.details', medicine_id=med.id) }}" class="med-card">
+            <!-- Medicine Image with Online Source & Clean Fallback -->
+            <div class="med-img-wrapper">
+              {% if med.image_url %}
+                <img src="{{ med.image_url }}" alt="{{ med.name }}" class="med-img" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'bi bi-capsule fs-1 text-teal\'></i>';">
+              {% else %}
+                <i class="bi bi-capsule fs-1 text-teal"></i>
+              {% endif %}
+            </div>
+
+            <!-- Badges -->
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <span class="med-badge badge-dosage">{{ med.dosage_form }} {{ med.strength }}</span>
+              <span class="med-badge badge-verified"><i class="bi bi-shield-check me-1"></i>Verified</span>
+            </div>
+
+            <!-- Medicine Name -->
+            <h2 class="h6 fw-bold mb-1 text-dark">{{ med.get_localized_name(current_lang) }}</h2>
+            
+            <!-- Brand Name & Generic -->
+            <p class="text-muted small mb-1"><strong>Brand:</strong> {{ med.brand_name }}</p>
+            <p class="text-muted small mb-2 text-truncate"><strong>Generic:</strong> {{ med.generic_name }}</p>
+
+            <!-- Card Action Footer -->
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+              <small class="text-muted">{{ med.category.get_name(current_lang) if med.category else 'Medicine' }}</small>
+              <span class="text-teal fw-bold small">
+                {{ _t('view_details') }} <i class="bi bi-chevron-right ms-1"></i>
+              </span>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if pagination.pages > 1 %}
+      <nav class="mt-5 d-flex justify-content-center" aria-label="Atlas navigation">
+        <ul class="pagination shadow-sm">
+          {% if pagination.has_prev %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('atlas.directory', letter=current_letter, category=selected_category, manufacturer=selected_manufacturer, q=search_q, page=pagination.prev_num) }}">Previous</a>
+            </li>
+          {% endif %}
+          {% for p in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+            {% if p %}
+              <li class="page-item {% if p == pagination.page %}active{% endif %}">
+                <a class="page-link" href="{{ url_for('atlas.directory', letter=current_letter, category=selected_category, manufacturer=selected_manufacturer, q=search_q, page=p) }}">{{ p }}</a>
+              </li>
+            {% else %}
+              <li class="page-item disabled"><span class="page-link">…</span></li>
+            {% endif %}
+          {% endfor %}
+          {% if pagination.has_next %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('atlas.directory', letter=current_letter, category=selected_category, manufacturer=selected_manufacturer, q=search_q, page=pagination.next_num) }}">Next</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <!-- Friendly Empty State -->
+    <div class="text-center py-5 bg-white rounded-4 border shadow-sm p-4">
+      <div class="p-3 bg-light rounded-circle d-inline-block text-muted mb-3" style="width: 70px; height: 70px; line-height: 40px;">
+        <i class="bi bi-folder-x fs-2 text-teal"></i>
+      </div>
+      <h2 class="h5 fw-bold text-dark mb-2">No medicines found under letter "{{ current_letter or 'All' }}".</h2>
+      <p class="text-muted small mb-4">Try choosing another letter or clear the search and category filters.</p>
+      <a href="{{ url_for('atlas.directory') }}" class="btn btn-teal text-white fw-bold px-4 py-2">
+        Reset Atlas Filters
+      </a>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

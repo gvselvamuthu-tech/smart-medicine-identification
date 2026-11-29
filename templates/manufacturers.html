@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _t('mfg_title') }} - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Heading & Search Row -->
+  <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-4 gap-3">
+    <div>
+      <div class="hero-trust-badge mb-1">
+        <i class="bi bi-buildings text-teal"></i>
+        <span>Good Manufacturing Practice (GMP) Entities</span>
+      </div>
+      <h1 class="h3 fw-bold text-dark mb-1">{{ _t('mfg_title') }}</h1>
+      <p class="text-muted mb-0">Verified pharmaceutical manufacturers and laboratories</p>
+    </div>
+
+    <!-- Search Manufacturers -->
+    <form action="{{ url_for('manufacturer.list_all') }}" method="GET" class="d-flex" style="max-width: 320px;">
+      <input type="text" name="q" class="form-control me-2" placeholder="Search manufacturer..." value="{{ search or '' }}">
+      <button type="submit" class="btn btn-teal text-white fw-bold">Search</button>
+    </form>
+  </div>
+
+  <!-- Manufacturers Grid -->
+  <div class="row g-3">
+    {% for m in manufacturers %}
+      <div class="col-12 col-md-6 col-lg-4">
+        <div class="card h-100 border rounded-4 shadow-sm p-4 bg-white d-flex flex-column">
+          <div class="d-flex justify-content-between align-items-start mb-2">
+            <h2 class="h5 fw-bold text-dark mb-0">{{ m.name }}</h2>
+            <span class="badge bg-light text-muted border">{{ m.country }}</span>
+          </div>
+          <p class="text-muted small mb-3 flex-grow-1" style="line-height: 1.5;">
+            {{ m.description or 'Licensed pharmaceutical research and manufacturing organization.' }}
+          </p>
+
+          <div class="small text-muted mb-3 d-flex flex-column gap-1">
+            {% if m.contact_phone %}
+              <div><i class="bi bi-telephone me-2 text-teal"></i>{{ m.contact_phone }}</div>
+            {% endif %}
+            {% if m.website %}
+              <div class="text-truncate"><i class="bi bi-globe me-2 text-teal"></i>{{ m.website }}</div>
+            {% endif %}
+          </div>
+
+          <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+            <span class="small text-muted"><strong>{{ m.medicines.count() }}</strong> medicines</span>
+            <a href="{{ url_for('manufacturer.details', manufacturer_id=m.id) }}" class="btn btn-sm btn-outline-teal fw-bold">
+              View Profile <i class="bi bi-chevron-right ms-1"></i>
+            </a>
+          </div>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+
+  <!-- Pagination -->
+  {% if pagination.pages > 1 %}
+    <nav class="mt-5 d-flex justify-content-center">
+      <ul class="pagination shadow-sm">
+        {% if pagination.has_prev %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('manufacturer.list_all', q=search, page=pagination.prev_num) }}">Previous</a>
+          </li>
+        {% endif %}
+        {% for p in pagination.iter_pages(left_edge=2, right_edge=2, left_current=2, right_current=2) %}
+          {% if p %}
+            <li class="page-item {% if p == pagination.page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('manufacturer.list_all', q=search, page=p) }}">{{ p }}</a>
+            </li>
+          {% else %}
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+          {% endif %}
+        {% endfor %}
+        {% if pagination.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="{{ url_for('manufacturer.list_all', q=search, page=pagination.next_num) }}">Next</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+
+</div>
+{% endblock %}

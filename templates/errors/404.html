@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found (404) - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="p-4 p-md-5 bg-white rounded-4 border shadow-sm mx-auto my-4" style="max-width: 540px;">
+    <div class="display-1 fw-bold text-teal mb-3">404</div>
+    <h1 class="h4 fw-bold text-dark mb-2">Medicine Page Not Found</h1>
+    <p class="text-muted small mb-4">
+      The medicine record or page you requested does not exist, was moved, or has expired.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{{ url_for('main.home') }}" class="btn btn-teal text-white px-4 fw-bold">
+        <i class="bi bi-house me-1"></i> {{ _t('back_to_home') }}
+      </a>
+      <a href="{{ url_for('medicine.search') }}" class="btn btn-outline-saas px-4 fw-bold">
+        <i class="bi bi-search me-1 text-teal"></i> {{ _t('btn_search') }}
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

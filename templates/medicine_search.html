@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _t('search_results_title') }} - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Search and Filter Form (Clean SaaS Card) -->
+  <section class="bg-white p-3 p-md-4 rounded-4 shadow-sm border mb-4">
+    <form action="{{ url_for('medicine.search') }}" method="GET" class="row g-3 align-items-end">
+      <!-- Search input with autocomplete -->
+      <div class="col-12 col-md-6 search-box-wrapper">
+        <label for="search-input" class="form-label fw-bold small text-muted">{{ _t('nav_search') }}</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+          <input
+            type="text"
+            id="search-input"
+            name="q"
+            class="form-control medicine-autocomplete-input border-start-0 ps-0"
+            placeholder="{{ _t('search_placeholder') }}"
+            value="{{ query or '' }}"
+            autocomplete="off"
+          >
+        </div>
+      </div>
+
+      <!-- Category Filter -->
+      <div class="col-6 col-md-3">
+        <label for="cat-select" class="form-label fw-bold small text-muted">{{ _t('filter_category') }}</label>
+        <select id="cat-select" name="category" class="form-select">
+          <option value="">{{ _t('all_categories') }}</option>
+          {% for cat in categories %}
+            <option value="{{ cat.id }}" {% if selected_category == cat.id %}selected{% endif %}>
+              {{ cat.get_name(current_lang) }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Manufacturer Filter -->
+      <div class="col-6 col-md-3">
+        <label for="mfg-select" class="form-label fw-bold small text-muted">{{ _t('filter_manufacturer') }}</label>
+        <select id="mfg-select" name="manufacturer" class="form-select">
+          <option value="">{{ _t('all_manufacturers') }}</option>
+          {% for m in manufacturers %}
+            <option value="{{ m.id }}" {% if selected_manufacturer == m.id %}selected{% endif %}>
+              {{ m.name }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="col-12 d-flex justify-content-end gap-2 pt-1">
+        <a href="{{ url_for('medicine.search') }}" class="btn btn-outline-secondary px-3">
+          <i class="bi bi-x-circle me-1"></i> Clear
+        </a>
+        <button type="submit" class="btn btn-teal text-white px-4 fw-bold">
+          <i class="bi bi-filter me-1"></i> Apply Filters
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Online Retrieval Success Banner -->
+  {% if from_online %}
+    <div class="alert alert-success border-success d-flex align-items-center mb-4 rounded-3 shadow-xs">
+      <i class="bi bi-cloud-check-fill text-success fs-3 me-3 flex-shrink-0"></i>
+      <div>
+        <strong>{{ _t('online_retrieved_banner') }}:</strong> Retrieved and verified from <strong>{{ online_source or 'Official Pharmacopoeia Registry' }}</strong>.
+        {% if online_source_url %}
+          <a href="{{ online_source_url }}" target="_blank" rel="noopener noreferrer" class="text-success fw-bold text-decoration-underline ms-2">
+            {{ _t('official_source_link') }} <i class="bi bi-box-arrow-up-right small"></i>
+          </a>
+        {% endif %}
+        <div class="small text-muted mt-1">Official pharmaceutical monograph verified and saved to the local database.</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Online Retrieval Fallback Banner -->
+  {% if online_failed %}
+    <div class="alert alert-warning border-warning d-flex align-items-center mb-4 rounded-3 shadow-xs">
+      <i class="bi bi-shield-exclamation text-warning fs-3 me-3 flex-shrink-0"></i>
+      <div>
+        <strong>{{ _t('online_not_found_banner') }}</strong>
+        <div class="small text-muted mt-1">{{ _t('info_not_verified') }}</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Typo Tolerance Alert (Fuzzy Matching Notice) -->
+  {% if did_fuzzy %}
+    <div class="alert alert-info border-info d-flex align-items-center mb-4 rounded-3 shadow-xs">
+      <i class="bi bi-info-circle-fill text-primary fs-4 me-3"></i>
+      <div>
+        Showing closest phonetic and typo-tolerant matches for "<strong>{{ query }}</strong>".
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Results Count Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h5 fw-bold mb-0 text-dark">
+      {% if query %}
+        {{ _t('search_results_title') }} for "<span class="text-teal">{{ query }}</span>"
+      {% else %}
+        All Verified Medicines
+      {% endif %}
+      <span class="badge bg-secondary ms-2">{{ total_count }}</span>
+    </h1>
+    <a href="{{ url_for('main.home') }}" class="btn btn-sm btn-link text-decoration-none text-muted">
+      <i class="bi bi-house me-1"></i>{{ _t('back_to_home') }}
+    </a>
+  </div>
+
+  <!-- Medicine Results Grid (Online images + Clean Fallback) -->
+  {% if medicines %}
+    <div class="row g-3">
+      {% for med in medicines %}
+        <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
+          <a href="{{ url_for('medicine.details', medicine_id=med.id) }}" class="med-card">
+            <!-- Online Image -->
+            <div class="med-img-wrapper">
+              {% if med.image_url %}
+                <img src="{{ med.image_url }}" alt="{{ med.name }}" class="med-img" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'bi bi-capsule fs-1 text-teal\'></i>';">
+              {% else %}
+                <i class="bi bi-capsule fs-1 text-teal"></i>
+              {% endif %}
+            </div>
+
+            <!-- Badges -->
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <span class="med-badge badge-dosage">{{ med.dosage_form }} {{ med.strength }}</span>
+              {% if med.is_online_fetched %}
+                <span class="med-badge bg-primary-subtle text-primary border border-primary-subtle"><i class="bi bi-cloud-check-fill me-1"></i>Online Verified</span>
+              {% else %}
+                <span class="med-badge badge-verified"><i class="bi bi-shield-check me-1"></i>Verified</span>
+              {% endif %}
+            </div>
+
+            <!-- Medicine Name -->
+            <h2 class="h6 fw-bold mb-1 text-dark">{{ med.get_localized_name(current_lang) }}</h2>
+            <p class="text-muted small mb-1"><strong>Generic:</strong> {{ med.generic_name }}</p>
+            <p class="text-muted small mb-2 text-truncate">
+              <strong>Mfg:</strong> {{ med.manufacturer.name if med.manufacturer else 'Standard Pharma' }}
+            </p>
+
+            <!-- Card Footer -->
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+              <small class="text-muted">{{ med.category.get_name(current_lang) if med.category else 'Medicine' }}</small>
+              <span class="text-teal fw-bold small">
+                {{ _t('view_details') }} <i class="bi bi-chevron-right ms-1"></i>
+              </span>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+
+    <!-- Pagination -->
+    {% if total_pages > 1 %}
+      <nav class="mt-4 d-flex justify-content-center" aria-label="Page navigation">
+        <ul class="pagination shadow-sm">
+          {% if current_page > 1 %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('medicine.search', q=query, category=selected_category, manufacturer=selected_manufacturer, page=current_page-1) }}">Previous</a>
+            </li>
+          {% endif %}
+          {% for p in range(1, total_pages + 1) %}
+            <li class="page-item {% if p == current_page %}active{% endif %}">
+              <a class="page-link" href="{{ url_for('medicine.search', q=query, category=selected_category, manufacturer=selected_manufacturer, page=p) }}">{{ p }}</a>
+            </li>
+          {% endfor %}
+          {% if current_page < total_pages %}
+            <li class="page-item">
+              <a class="page-link" href="{{ url_for('medicine.search', q=query, category=selected_category, manufacturer=selected_manufacturer, page=current_page+1) }}">Next</a>
+            </li>
+          {% endif %}
+        </ul>
+      </nav>
+    {% endif %}
+
+  {% else %}
+    <!-- Friendly Empty State (Never dead-end) -->
+    <div class="text-center py-5 bg-white rounded-4 border shadow-sm p-4">
+      <div class="p-3 rounded-circle bg-light d-inline-block text-muted mb-3" style="width: 80px; height: 80px; line-height: 50px;">
+        <i class="bi bi-search fs-1 text-teal"></i>
+      </div>
+      <h2 class="h4 fw-bold text-dark mb-2">{{ _t('no_results_found') }}</h2>
+      <p class="text-muted mx-auto mb-4" style="max-width: 500px;">
+        We could not find any medicine matching your search term. You can take a photo of the packet, scan its barcode, or upload a photo.
+      </p>
+      <div class="d-flex flex-wrap justify-content-center gap-2">
+        <a href="{{ url_for('scanner.photo_scanner') }}" class="btn btn-teal text-white px-4 py-2 fw-bold">
+          <i class="bi bi-camera me-1"></i> {{ _t('btn_scan_photo') }}
+        </a>
+        <a href="{{ url_for('scanner.barcode_scanner') }}" class="btn btn-outline-saas px-4 py-2 fw-bold">
+          <i class="bi bi-upc-scan me-1 text-teal"></i> {{ _t('btn_scan_barcode') }}
+        </a>
+        <a href="{{ url_for('atlas.directory') }}" class="btn btn-outline-secondary px-4 py-2">
+          <i class="bi bi-journal-text me-1"></i> {{ _t('open_atlas') }}
+        </a>
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+{% endblock %}

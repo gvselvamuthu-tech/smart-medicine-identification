@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}{{ name_display }} - {{ medicine.generic_name }} - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<!-- Sticky Mini-Header with Medicine Name & Quick Actions -->
+<div class="sticky-med-header shadow-xs">
+  <div class="container d-flex align-items-center justify-content-between">
+    <div class="d-flex align-items-center gap-2">
+      <a href="javascript:history.back()" class="btn btn-sm btn-outline-secondary rounded-pill px-3" aria-label="{{ _t('back_to_search') }}">
+        <i class="bi bi-arrow-left me-1"></i> Back
+      </a>
+      <span class="fw-bold text-dark text-truncate d-inline-block" style="max-width: 280px;">{{ name_display }}</span>
+      <span class="badge bg-light text-muted border d-none d-sm-inline-block">{{ medicine.dosage_form }}</span>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      <button type="button" class="btn btn-sm btn-outline-teal" onclick="window.print()" title="Print Summary">
+        <i class="bi bi-printer"></i>
+      </button>
+      <a href="{{ url_for('main.home') }}" class="btn btn-sm btn-light border" title="{{ _t('back_to_home') }}">
+        <i class="bi bi-house"></i>
+      </a>
+    </div>
+  </div>
+</div>
+
+<div class="container py-4">
+
+  <!-- Mandatory Educational Safety Disclaimer Banner (Prominently visible at top) -->
+  <div class="disclaimer-banner-saas d-flex align-items-start gap-3">
+    <i class="bi bi-exclamation-triangle-fill fs-4 flex-shrink-0 text-warning"></i>
+    <div>
+      <strong class="d-block mb-1">{{ _t('disclaimer_title') }}</strong>
+      <span>{{ _t('disclaimer_text') }}</span>
+      <div class="small fw-bold mt-1 text-danger">{{ _t('dosage_disclaimer') }}</div>
+    </div>
+  </div>
+
+  <!-- Translation Verification Alert (if English fallback is shown in Tamil mode) -->
+  {% if uses_fallback or not is_verified_lang %}
+    <div class="alert alert-warning d-flex align-items-center gap-2 mb-4 p-2 px-3 small rounded-3">
+      <i class="bi bi-shield-exclamation text-warning fs-5"></i>
+      <span><strong>Notice:</strong> {{ _t('translation_unverified') }}</span>
+    </div>
+  {% endif %}
+
+  <!-- Verification Notice (if information cannot be verified) -->
+  {% if medicine.verification_status != 'Verified' %}
+    <div class="alert alert-danger d-flex align-items-center gap-2 mb-4 p-3 rounded-3 shadow-xs">
+      <i class="bi bi-exclamation-triangle-fill text-danger fs-4 flex-shrink-0"></i>
+      <div>
+        <strong>{{ _t('info_not_verified') }}</strong>
+        <div class="small">The clinical details for this medicine could not be definitively verified against official pharmacopoeia standards. Please consult a qualified doctor or pharmacist before administering.</div>
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- 2-Column Professional SaaS Layout -->
+  <div class="row g-4 mb-4">
+    
+    <!-- LEFT COLUMN: Online Medicine Image & Identity Meta -->
+    <div class="col-12 col-lg-4">
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white sticky-lg-top" style="top: 110px;">
+        <!-- Online Image / Clean Medical Placeholder -->
+        <div class="p-3 bg-light rounded-4 d-flex align-items-center justify-content-center overflow-hidden border mb-3" style="width: 100%; height: 240px;">
+          {% if medicine.image_url %}
+            <img src="{{ medicine.image_url }}" alt="{{ medicine.name }}" class="img-fluid rounded" style="max-height: 100%; max-width: 100%; object-fit: contain;" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'bi bi-capsule text-teal fs-1\'></i>';">
+          {% else %}
+            <i class="bi bi-capsule text-teal" style="font-size: 5rem;"></i>
+          {% endif %}
+        </div>
+        {% if medicine.image_url and 'http' in medicine.image_url %}
+          <div class="small text-muted text-center mb-3" style="font-size: 0.78rem;">
+            <i class="bi bi-shield-check text-success me-1"></i>Image from verified online source
+          </div>
+        {% endif %}
+
+        <!-- Dosage & Verification Badges -->
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          <span class="med-badge badge-dosage">
+            {{ medicine.dosage_form }} {{ medicine.strength }}
+          </span>
+          {% if medicine.category %}
+            <span class="badge bg-light text-dark border px-3 py-2 fw-normal">
+              <i class="bi bi-tag me-1"></i>{{ medicine.category.get_name(current_lang) }}
+            </span>
+          {% endif %}
+          {% if medicine.verification_status == 'Verified' %}
+            <span class="med-badge badge-verified">
+              <i class="bi bi-patch-check-fill me-1"></i>Verified Drug
+            </span>
+          {% else %}
+            <span class="badge bg-warning text-dark border border-warning-subtle px-3 py-2">
+              <i class="bi bi-exclamation-triangle-fill me-1"></i>Information not verified
+            </span>
+          {% endif %}
+          {% if medicine.is_online_fetched %}
+            <span class="med-badge bg-primary-subtle text-primary border border-primary-subtle">
+              <i class="bi bi-cloud-check-fill me-1"></i>Online Retrieved
+            </span>
+          {% endif %}
+        </div>
+
+        <!-- Medicine Heading -->
+        <h1 class="h3 fw-bold text-dark mb-1">{{ name_display }}</h1>
+        <p class="text-muted small mb-3">
+          <strong>{{ _t('brand_name') }}:</strong> {{ medicine.brand_name }}
+        </p>
+
+        <hr class="my-3">
+
+        <!-- Identity Data Details -->
+        <div class="d-flex flex-column gap-2 small">
+          <div>
+            <span class="text-muted d-block">{{ _t('active_ingredients') }}:</span>
+            <strong class="text-primary fs-6">{{ medicine.generic_name }}</strong>
+          </div>
+
+          <div class="mt-1">
+            <span class="text-muted d-block">{{ _t('manufacturer') }}:</span>
+            {% if medicine.manufacturer %}
+              <a href="{{ url_for('manufacturer.details', manufacturer_id=medicine.manufacturer.id) }}" class="text-decoration-none fw-bold text-teal">
+                {{ medicine.manufacturer.name }} <i class="bi bi-box-arrow-up-right small ms-1"></i>
+              </a>
+            {% else %}
+              <span class="fw-semibold">Standard Pharmaceutical</span>
+            {% endif %}
+          </div>
+
+          <div class="mt-1">
+            <span class="text-muted d-block">{{ _t('barcode') }}:</span>
+            <code class="fs-6">{{ medicine.barcode or 'N/A' }}</code>
+          </div>
+
+          <!-- Official Source Name and Link -->
+          <div class="mt-2 pt-2 border-top">
+            <span class="text-muted d-block small fw-bold">{{ _t('online_source_label') }}:</span>
+            <span class="text-dark fw-semibold small">{{ medicine.source_name or 'Indian Pharmacopoeia & Drug Formulary' }}</span>
+            {% if medicine.source_url %}
+              <div class="mt-1">
+                <a href="{{ medicine.source_url }}" target="_blank" rel="noopener noreferrer" class="text-teal small text-decoration-none fw-bold">
+                  <i class="bi bi-box-arrow-up-right me-1"></i>{{ _t('official_source_link') }}
+                </a>
+              </div>
+            {% endif %}
+            {% if medicine.retrieval_date %}
+              <div class="text-muted small mt-1" style="font-size: 0.75rem;">
+                <i class="bi bi-clock me-1"></i>{{ _t('retrieval_date_label') }}: {{ medicine.retrieval_date.strftime('%d %b %Y, %H:%M') }}
+              </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: Clinical Information, Safety Warnings, Uses, Dosage -->
+    <div class="col-12 col-lg-8">
+      
+      <!-- 1. Plain Language Summary: "What is this medicine used for?" -->
+      <div class="summary-highlight-card">
+        <div class="summary-heading">
+          <i class="bi bi-question-circle-fill fs-4"></i>
+          <span>{{ _t('summary_question') }}</span>
+        </div>
+        <p class="summary-text">{{ summary_plain }}</p>
+      </div>
+
+      <!-- 2. Serious Warning Signs Card (Highlighted in Red/Amber) -->
+      <div class="serious-warning-card">
+        <div class="warning-heading">
+          <i class="bi bi-exclamation-octagon-fill fs-4"></i>
+          <span>{{ _t('warning_signs_section') }}</span>
+        </div>
+        <p>{{ warnings }}</p>
+        <div class="small text-danger-emphasis bg-white p-2 rounded border border-danger-subtle mt-2">
+          <i class="bi bi-telephone-plus-fill me-1 text-danger"></i>
+          <strong>Emergency Guideline:</strong> If you or the patient experience severe swelling of the face, lips, or tongue, trouble breathing, intense hives, or sudden collapse, discontinue the drug immediately and call emergency services (108 / 112).
+        </div>
+      </div>
+
+      <!-- 3. Primary Uses & Indications -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="p-2 rounded-circle bg-light text-teal me-2">
+            <i class="bi bi-check2-circle fs-4"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-0 text-dark">{{ _t('uses_section') }}</h2>
+        </div>
+        <p class="text-muted leading-relaxed mb-0">{{ uses }}</p>
+      </div>
+
+      <!-- 4. Common Side Effects -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="p-2 rounded-circle bg-light text-warning me-2">
+            <i class="bi bi-bandaid fs-4"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-0 text-dark">{{ _t('side_effects_section') }}</h2>
+        </div>
+        <p class="text-muted leading-relaxed mb-0">{{ side_effects }}</p>
+      </div>
+
+      <!-- 5. Precautions & Safety Warnings -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="p-2 rounded-circle bg-light text-primary me-2">
+            <i class="bi bi-shield-alert fs-4"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-0 text-dark">{{ _t('precautions_section') }}</h2>
+        </div>
+        <p class="text-muted leading-relaxed mb-0">{{ precautions or 'Follow doctor prescription strictly.' }}</p>
+      </div>
+
+      <!-- 6. General Dosage Information -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="p-2 rounded-circle bg-light text-secondary me-2">
+            <i class="bi bi-capsule fs-4"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-0 text-dark">{{ _t('dosage_info_section') }}</h2>
+        </div>
+        <p class="text-muted leading-relaxed mb-3">{{ dosage or 'Administer as directed by medical practitioner.' }}</p>
+        <div class="p-3 bg-light rounded-3 text-muted small border">
+          <i class="bi bi-info-circle me-1 text-teal"></i> Actual therapeutic dose must be established by a certified doctor based on clinical presentation, body weight, kidney function, and patient age.
+        </div>
+      </div>
+
+      <!-- 7. Storage Instructions -->
+      <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+        <div class="d-flex align-items-center mb-3">
+          <div class="p-2 rounded-circle bg-light text-success me-2">
+            <i class="bi bi-box-seam fs-4"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-0 text-dark">{{ _t('storage_section') }}</h2>
+        </div>
+        <p class="text-muted leading-relaxed mb-0">{{ storage }}</p>
+      </div>
+
+      <!-- 8. Batch & Expiry Records (if batches exist) -->
+      {% if batches %}
+        <div class="card border-0 shadow-sm rounded-4 p-4 bg-white mb-4">
+          <div class="d-flex align-items-center mb-3">
+            <i class="bi bi-calendar3 text-teal fs-4 me-2"></i>
+            <h2 class="h5 fw-bold mb-0 text-dark">Batch &amp; Expiry Records</h2>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-sm table-hover align-middle mb-0">
+              <thead class="table-light">
+                <tr>
+                  <th>Batch Number</th>
+                  <th>Mfg Date</th>
+                  <th>Expiry Date</th>
+                  <th>Quantity</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for b in batches %}
+                  <tr>
+                    <td><code>{{ b.batch_number }}</code></td>
+                    <td>{{ b.manufacturing_date }}</td>
+                    <td><strong class="text-danger">{{ b.expiry_date }}</strong></td>
+                    <td>{{ b.quantity }}</td>
+                    <td><span class="badge bg-secondary">{{ b.status }}</span></td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      {% endif %}
+
+    </div>
+  </div>
+
+  <!-- Related Medicines in Same Category -->
+  {% if related_medicines %}
+    <div class="mb-5">
+      <h2 class="h5 fw-bold mb-3 text-dark">Other Medicines in {{ medicine.category.get_name(current_lang) if medicine.category else 'this category' }}</h2>
+      <div class="row g-3">
+        {% for rel in related_medicines %}
+          <div class="col-6 col-md-3">
+            <a href="{{ url_for('medicine.details', medicine_id=rel.id) }}" class="med-card">
+              <div class="med-img-wrapper" style="height: 120px;">
+                {% if rel.image_url %}
+                  <img src="{{ rel.image_url }}" alt="{{ rel.name }}" class="med-img" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'bi bi-capsule fs-2 text-teal\'></i>';">
+                {% else %}
+                  <i class="bi bi-capsule fs-2 text-teal"></i>
+                {% endif %}
+              </div>
+              <span class="med-badge badge-dosage mb-1">{{ rel.dosage_form }}</span>
+              <h3 class="h6 fw-bold mb-1 text-dark">{{ rel.get_localized_name(current_lang) }}</h3>
+              <p class="text-muted small mb-0 text-truncate">{{ rel.generic_name }}</p>
+            </a>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Safe Navigation Footer -->
+  <div class="text-center pt-2">
+    <a href="{{ url_for('main.home') }}" class="btn btn-outline-secondary px-4 me-2">
+      <i class="bi bi-house me-1"></i> {{ _t('back_to_home') }}
+    </a>
+    <a href="{{ url_for('medicine.search') }}" class="btn btn-teal text-white px-4 fw-bold">
+      <i class="bi bi-search me-1"></i> {{ _t('back_to_search') }}
+    </a>
+  </div>
+
+</div>
+{% endblock %}

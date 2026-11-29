@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _t('btn_scan_photo') }} - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Scanner Title & Introduction -->
+  <div class="text-center mb-4">
+    <div class="hero-trust-badge mb-2">
+      <i class="bi bi-camera-fill text-teal"></i>
+      <span>Packaging &amp; Blister Strip OCR</span>
+    </div>
+    <h1 class="h3 fw-bold text-dark mb-1">{{ _t('btn_scan_photo') }}</h1>
+    <p class="text-muted mb-0 mx-auto" style="max-width: 580px;">Capture a photo of the medicine box, tablet strip, or bottle to identify unknown medicines instantly.</p>
+  </div>
+
+  <!-- 3 Numbered Guided Steps -->
+  <div class="step-tracker-saas mx-auto mb-4" style="max-width: 600px;" id="step-tracker">
+    <div class="step-card-saas active text-center">
+      <div class="step-num">{{ _t('scanner_step1_title') }}</div>
+      <small class="text-muted d-none d-md-block">{{ _t('scanner_step1_desc') }}</small>
+    </div>
+    <div class="step-card-saas text-center">
+      <div class="step-num">{{ _t('scanner_step2_title') }}</div>
+      <small class="text-muted d-none d-md-block">{{ _t('scanner_step2_desc') }}</small>
+    </div>
+    <div class="step-card-saas text-center">
+      <div class="step-num">{{ _t('scanner_step3_title') }}</div>
+      <small class="text-muted d-none d-md-block">{{ _t('scanner_step3_desc') }}</small>
+    </div>
+  </div>
+
+  <!-- Helpful Lighting Tip -->
+  <div class="alert alert-light border shadow-xs mx-auto mb-4 text-center d-flex align-items-center justify-content-center gap-2 rounded-3" style="max-width: 600px;">
+    <i class="bi bi-lightbulb-fill text-warning fs-5"></i>
+    <span class="small fw-semibold text-dark">{{ _t('scanner_tip') }}</span>
+  </div>
+
+  <!-- Notice if Camera Blocked -->
+  <div id="camera-notice" class="alert alert-warning text-center mx-auto mb-3 d-none rounded-3" style="max-width: 600px;"></div>
+
+  <!-- Scanner Main Box (SaaS Container) -->
+  <div class="scanner-box mx-auto mb-4">
+    <!-- Live Camera Viewport with Reticle Overlay -->
+    <div class="scanner-viewport-box mb-3">
+      <video id="camera-stream" class="scanner-video" autoplay playsinline muted></video>
+      <div class="scanner-guide-overlay"></div>
+      <canvas id="capture-canvas" class="d-none"></canvas>
+    </div>
+
+    <!-- Capture & Camera Toggle Controls -->
+    <div class="d-flex flex-column flex-sm-row justify-content-center gap-2 mb-3">
+      <button type="button" id="btn-capture" class="btn btn-teal text-white px-4 py-2 fw-bold shadow-sm">
+        <i class="bi bi-camera-fill me-2 fs-5"></i> {{ _t('capture_button') }}
+      </button>
+
+      <button type="button" id="btn-switch-cam" class="btn btn-outline-secondary px-3" title="{{ _t('switch_camera') }}">
+        <i class="bi bi-arrow-repeat me-1"></i> {{ _t('switch_camera') }}
+      </button>
+    </div>
+
+    <!-- Upload Option (Upload Medicine Image) -->
+    <div class="text-center pt-3 border-top">
+      <label for="photo-upload-input" class="btn btn-outline-saas px-3 fw-semibold cursor-pointer">
+        <i class="bi bi-cloud-arrow-up-fill me-1 text-teal"></i> {{ _t('upload_button') }}
+      </label>
+      <input type="file" id="photo-upload-input" accept="image/*" class="d-none">
+      <div class="small text-muted mt-1">Supports packaging photos in PNG, JPG, JPEG, WEBP</div>
+    </div>
+
+    <!-- Captured Image Preview Thumbnail -->
+    <div class="text-center mt-3">
+      <img id="captured-preview" src="" alt="Captured preview" class="img-thumbnail d-none shadow-xs" style="max-height: 140px;">
+    </div>
+  </div>
+
+  <!-- Loading Indicator / Skeleton -->
+  <div id="scanner-loading" class="text-center py-5 d-none">
+    <div class="spinner-border mb-3" style="width: 3.5rem; height: 3.5rem; color: var(--color-secondary);" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <h3 class="h5 fw-bold text-dark">{{ _t('analyzing_image') }}</h3>
+    <p class="text-muted small">Applying computer vision enhancement &amp; reading medicine label...</p>
+  </div>
+
+  <!-- Results Section: Tappable Chips & Edit Confirmation (Confirm Before Showing) -->
+  <div id="scanner-results" class="bg-white p-4 rounded-4 border shadow-sm mx-auto mb-4 d-none" style="max-width: 680px;">
+    <div class="d-flex align-items-center mb-3">
+      <div class="p-2 rounded-circle bg-light text-teal me-2">
+        <i class="bi bi-check2-circle fs-4"></i>
+      </div>
+      <div>
+        <h2 class="h5 fw-bold text-dark mb-0">{{ _t('detected_chips_title') }}</h2>
+        <small class="text-muted">{{ _t('detected_chips_subtitle') }}</small>
+      </div>
+    </div>
+
+    <!-- Tappable Chips -->
+    <div id="ocr-chips" class="chip-group mb-3"></div>
+
+    <!-- Edit and Confirm Input Box -->
+    <div class="mb-4">
+      <label for="edit-medicine-name" class="form-label fw-bold small text-muted">{{ _t('edit_detected_label') }}</label>
+      <div class="input-group">
+        <input type="text" id="edit-medicine-name" class="form-control form-control-lg medicine-autocomplete-input" placeholder="Type or adjust medicine name...">
+        <button type="button" id="btn-confirm-search" class="btn btn-teal text-white px-4 fw-bold">
+          <i class="bi bi-search me-1"></i> {{ _t('btn_find_matches') }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Direct Matched Medicine Cards -->
+    <h3 class="h6 text-uppercase fw-bold text-muted mb-3">Matched Verified Records</h3>
+    <div class="row g-3" id="ocr-matches-list"></div>
+  </div>
+
+  <!-- Friendly Empty / Error State (Never dead-end) -->
+  <div id="scanner-empty-error" class="bg-white p-4 rounded-4 border shadow-sm mx-auto text-center mb-4 d-none" style="max-width: 600px;">
+    <div class="p-3 bg-light rounded-circle d-inline-block text-warning mb-3" style="width: 70px; height: 70px; line-height: 40px;">
+      <i class="bi bi-eye-slash-fill fs-2"></i>
+    </div>
+    <h2 class="h5 fw-bold text-dark mb-2">{{ _t('ocr_empty_error') }}</h2>
+    <p class="text-muted small mb-4">
+      We couldn't clearly detect text on this image. Ensure the medicine packaging is directly under bright light, flat, and in focus.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+      <button type="button" class="btn btn-outline-secondary px-4 fw-bold" onclick="window.location.reload()">
+        <i class="bi bi-arrow-clockwise me-1"></i> {{ _t('btn_try_again') }}
+      </button>
+      <a href="{{ url_for('medicine.search') }}" class="btn btn-teal text-white px-4 fw-bold">
+        <i class="bi bi-search me-1"></i> {{ _t('btn_search_name') }}
+      </a>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/photo_scanner.js') }}"></script>
+{% if auto_upload %}
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('photo-upload-input');
+    if (fileInput) fileInput.click();
+  });
+</script>
+{% endif %}
+{% endblock %}

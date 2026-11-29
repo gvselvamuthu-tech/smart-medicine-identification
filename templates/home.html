@@ -1,0 +1,316 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _t('app_title') }} - {{ _t('hero_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- A. Redesigned Balanced Hero Section (No Action Button Row) -->
+  <section class="hero-saas-redesigned mb-5">
+    <div class="row align-items-center g-4">
+      
+      <!-- Left: Title, Description, Large Search Field & Search Button -->
+      <div class="col-12 col-lg-7">
+        <!-- Healthcare Trust Badge -->
+        <div class="hero-trust-badge mb-3">
+          <i class="bi bi-shield-check text-teal"></i>
+          <span>{{ _t('hero_badge') }}</span>
+        </div>
+
+        <!-- Main Welcome Heading -->
+        <h1 class="hero-title-main mb-3">
+          {{ _t('hero_title') }}
+        </h1>
+
+        <!-- Short Description of Medicine Identification -->
+        <p class="hero-subtitle-lead mb-4">
+          {{ _t('hero_subtitle') }}
+        </p>
+
+        <!-- Large Medicine Search Field with Live Autocomplete -->
+        <div class="search-box-saas search-box-wrapper mb-3">
+          <form action="{{ url_for('medicine.search') }}" method="GET" class="search-input-pill" id="home-search-form">
+            <label for="home-search-input" class="visually-hidden">{{ _t('search_placeholder') }}</label>
+            <i class="bi bi-search text-muted fs-5 ms-1 me-2"></i>
+            <input
+              type="text"
+              id="home-search-input"
+              name="q"
+              class="form-control medicine-autocomplete-input flex-grow-1"
+              placeholder="{{ _t('search_placeholder') }}"
+              autocomplete="off"
+              required
+            >
+            <button type="submit" class="btn btn-teal px-4 py-2 fw-bold text-white rounded-pill flex-shrink-0">
+              {{ _t('btn_search') }}
+            </button>
+          </form>
+        </div>
+
+        <!-- Popular Searches Quick Hints -->
+        <div class="d-flex align-items-center flex-wrap gap-2 pt-1">
+          <span class="text-muted small fw-semibold">{{ _t('popular_searches_hint') }}:</span>
+          <a href="{{ url_for('medicine.search', q='Paracetamol') }}" class="search-hint-chip">Paracetamol</a>
+          <a href="{{ url_for('medicine.search', q='Amoxicillin') }}" class="search-hint-chip">Amoxicillin</a>
+          <a href="{{ url_for('medicine.search', q='Metformin') }}" class="search-hint-chip">Metformin</a>
+          <a href="{{ url_for('medicine.search', q='Pantoprazole') }}" class="search-hint-chip">Pantoprazole</a>
+          <a href="{{ url_for('medicine.search', q='Cetirizine') }}" class="search-hint-chip">Cetirizine</a>
+        </div>
+      </div>
+
+      <!-- Right: Professional Medical Visual Card -->
+      <div class="col-12 col-lg-5">
+        <div class="medical-visual-card">
+          <div class="visual-card-header d-flex align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center gap-2">
+              <span class="pulse-indicator"></span>
+              <span class="small fw-bold text-navy text-uppercase tracking-wider">Clinical Pharmacopoeia</span>
+            </div>
+            <span class="badge bg-teal-subtle text-teal border border-teal-subtle px-2 py-1 rounded-pill small">Verified</span>
+          </div>
+          
+          <div class="visual-card-graphic my-3 py-2 text-center">
+            <div class="visual-icon-shield">
+              <i class="bi bi-shield-fill-plus text-teal"></i>
+            </div>
+            <h2 class="h6 fw-bold text-dark mt-2 mb-1">Standardized Drug Intelligence</h2>
+            <p class="text-muted small mb-0">CDSCO &amp; Pharmacopoeial Monograph Grounding</p>
+          </div>
+
+          <div class="visual-metrics-grid">
+            <div class="metric-item">
+              <i class="bi bi-capsule text-teal"></i>
+              <div>
+                <div class="metric-val">100%</div>
+                <div class="metric-lbl">Active Formulations</div>
+              </div>
+            </div>
+            <div class="metric-item">
+              <i class="bi bi-translate text-teal"></i>
+              <div>
+                <div class="metric-val">EN + TA</div>
+                <div class="metric-lbl">Tamil &amp; English</div>
+              </div>
+            </div>
+            <div class="metric-item">
+              <i class="bi bi-telephone-plus text-danger"></i>
+              <div>
+                <div class="metric-val">108 / 112</div>
+                <div class="metric-lbl">Emergency Ready</div>
+              </div>
+            </div>
+            <div class="metric-item">
+              <i class="bi bi-check2-circle text-teal"></i>
+              <div>
+                <div class="metric-val">Direct Access</div>
+                <div class="metric-lbl">Public Formulary</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- B. Healthcare Information Pillars (Informative features without repeating removed action buttons) -->
+  <section class="mb-5">
+    <div class="row g-3">
+      <!-- 1. Verified Clinical Intelligence -->
+      <div class="col-12 col-md-4">
+        <div class="feature-pillar-card">
+          <div class="pillar-icon-box bg-primary-light text-navy">
+            <i class="bi bi-patch-check-fill"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-2 text-navy">{{ _t('feature_verified_title') }}</h2>
+          <p class="text-muted small mb-0">{{ _t('feature_verified_desc') }}</p>
+        </div>
+      </div>
+
+      <!-- 2. Patient Safety & Warnings -->
+      <div class="col-12 col-md-4">
+        <div class="feature-pillar-card">
+          <div class="pillar-icon-box bg-secondary-light text-teal">
+            <i class="bi bi-shield-fill-exclamation"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-2 text-navy">{{ _t('feature_safety_title') }}</h2>
+          <p class="text-muted small mb-0">{{ _t('feature_safety_desc') }}</p>
+        </div>
+      </div>
+
+      <!-- 3. Accessible Healthcare -->
+      <div class="col-12 col-md-4">
+        <div class="feature-pillar-card">
+          <div class="pillar-icon-box bg-accent text-navy">
+            <i class="bi bi-translate"></i>
+          </div>
+          <h2 class="h5 fw-bold mb-2 text-navy">{{ _t('feature_accessibility_title') }}</h2>
+          <p class="text-muted small mb-0">{{ _t('feature_accessibility_desc') }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- C. Recently Searched Medicines (Client LocalStorage & Global Recent) -->
+  <section class="mb-5" id="recent-searches-section">
+    <div class="d-flex align-items-center mb-3">
+      <div class="p-1 rounded-circle bg-light text-secondary me-2">
+        <i class="bi bi-clock-history"></i>
+      </div>
+      <h2 class="h6 fw-bold text-muted text-uppercase mb-0">{{ _t('recently_searched') }}</h2>
+    </div>
+    <div class="d-flex flex-wrap gap-2" id="recent-search-chips">
+      {% for query_term in recent_queries %}
+        <a href="{{ url_for('medicine.search', q=query_term) }}" class="btn btn-sm btn-white border rounded-pill shadow-xs text-dark px-3 py-1">
+          <i class="bi bi-search me-1 text-teal"></i>{{ query_term }}
+        </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- D. Popular Medicines (Verified Pharmaceutical Cards with Online Images) -->
+  <section class="mb-5">
+    <div class="d-flex justify-content-between align-items-end mb-3">
+      <div>
+        <h2 class="h4 fw-bold text-dark mb-1">{{ _t('popular_medicines') }}</h2>
+        <p class="text-muted small mb-0">{{ _t('popular_medicines_desc') }}</p>
+      </div>
+      <a href="{{ url_for('medicine.search') }}" class="btn btn-sm btn-outline-teal fw-semibold">
+        {{ _t('view_all') }} <i class="bi bi-arrow-right ms-1"></i>
+      </a>
+    </div>
+
+    <div class="row g-3">
+      {% for med in popular_medicines %}
+        <div class="col-6 col-md-4 col-lg-3">
+          <a href="{{ url_for('medicine.details', medicine_id=med.id) }}" class="med-card">
+            <!-- Online Medicine Image with Clean Medical Fallback -->
+            <div class="med-img-wrapper">
+              {% if med.image_url %}
+                <img src="{{ med.image_url }}" alt="{{ med.name }}" class="med-img" loading="lazy" onerror="this.onerror=null; this.parentElement.innerHTML='<i class=\'bi bi-capsule fs-1 text-teal\'></i>';">
+              {% else %}
+                <i class="bi bi-capsule fs-1 text-teal"></i>
+              {% endif %}
+            </div>
+
+            <!-- Badges -->
+            <div class="d-flex flex-wrap gap-1 mb-2">
+              <span class="med-badge badge-dosage">{{ med.dosage_form }} {{ med.strength }}</span>
+              <span class="med-badge badge-verified"><i class="bi bi-shield-check me-1"></i>Verified</span>
+            </div>
+
+            <!-- Medicine Name -->
+            <h3 class="h6 fw-bold mb-1 text-dark">{{ med.get_localized_name(current_lang) }}</h3>
+            
+            <!-- Generic and Brand -->
+            <p class="text-muted small mb-1 text-truncate"><strong>Generic:</strong> {{ med.generic_name }}</p>
+            <p class="text-muted small mb-2 text-truncate"><strong>Brand:</strong> {{ med.brand_name }}</p>
+
+            <!-- Card Bottom Bar: Category & Action -->
+            <div class="mt-auto pt-2 border-top d-flex justify-content-between align-items-center">
+              <span class="badge bg-light text-muted border fw-normal">{{ med.category.get_name(current_lang) if med.category else 'Medicine' }}</span>
+              <span class="text-teal fw-bold small">
+                {{ _t('view_details') }} <i class="bi bi-chevron-right ms-1"></i>
+              </span>
+            </div>
+          </a>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- E. Medicine Categories by Dosage Form -->
+  <section class="mb-5" id="browse-categories">
+    <div class="mb-3">
+      <h2 class="h4 fw-bold text-dark mb-1">{{ _t('browse_categories') }}</h2>
+      <p class="text-muted small mb-0">{{ _t('browse_categories_desc') }}</p>
+    </div>
+
+    <div class="row g-3">
+      <!-- 1. Tablets -->
+      <div class="col-6 col-sm-4 col-lg-2">
+        <a href="{{ url_for('medicine.search', category=1) }}" class="dosage-form-tile">
+          <div class="icon-box">
+            <i class="bi bi-circle"></i>
+          </div>
+          <span class="fw-bold small">{{ _t('cat_tablets') }}</span>
+        </a>
+      </div>
+
+      <!-- 2. Capsules -->
+      <div class="col-6 col-sm-4 col-lg-2">
+        <a href="{{ url_for('medicine.search', category=2) }}" class="dosage-form-tile">
+          <div class="icon-box">
+            <i class="bi bi-capsule"></i>
+          </div>
+          <span class="fw-bold small">{{ _t('cat_capsules') }}</span>
+        </a>
+      </div>
+
+      <!-- 3. Syrups & Liquids -->
+      <div class="col-6 col-sm-4 col-lg-2">
+        <a href="{{ url_for('medicine.search', category=3) }}" class="dosage-form-tile">
+          <div class="icon-box">
+            <i class="bi bi-droplet"></i>
+          </div>
+          <span class="fw-bold small">{{ _t('cat_syrups') }}</span>
+        </a>
+      </div>
+
+      <!-- 4. Injections -->
+      <div class="col-6 col-sm-4 col-lg-2">
+        <a href="{{ url_for('medicine.search', category=4) }}" class="dosage-form-tile">
+          <div class="icon-box">
+            <i class="bi bi-eyedropper"></i>
+          </div>
+          <span class="fw-bold small">{{ _t('cat_injections') }}</span>
+        </a>
+      </div>
+
+      <!-- 5. Creams & Ointments -->
+      <div class="col-6 col-sm-4 col-lg-2">
+        <a href="{{ url_for('medicine.search', category=5) }}" class="dosage-form-tile">
+          <div class="icon-box">
+            <i class="bi bi-bandaid"></i>
+          </div>
+          <span class="fw-bold small">{{ _t('cat_ointments') }}</span>
+        </a>
+      </div>
+
+      <!-- 6. Other Dosage Forms -->
+      <div class="col-6 col-sm-4 col-lg-2">
+        <a href="{{ url_for('medicine.search', category=6) }}" class="dosage-form-tile">
+          <div class="icon-box">
+            <i class="bi bi-grid-3x3-gap"></i>
+          </div>
+          <span class="fw-bold small">{{ _t('cat_other') }}</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- F. Healthcare Advisory & Safety Notice (Replacing duplicate action buttons) -->
+  <section class="p-4 p-md-5 rounded-4 shadow-sm border" style="background-color: #FFFFFF;">
+    <div class="row align-items-center g-4">
+      <div class="col-12 col-md-8">
+        <div class="d-flex align-items-center gap-2 mb-2">
+          <span class="badge bg-danger-subtle text-danger border border-danger-subtle px-2 py-1 rounded-pill small fw-bold">
+            <i class="bi bi-shield-fill-exclamation me-1"></i>Emergency Advisory
+          </span>
+          <span class="text-muted small">National Emergency Support: <strong>108</strong> / <strong>112</strong></span>
+        </div>
+        <h2 class="h4 fw-bold text-dark mb-2">{{ _t('disclaimer_title') }}</h2>
+        <p class="text-muted small mb-0 leading-relaxed">
+          {{ _t('disclaimer_text') }} {{ _t('dosage_disclaimer') }}
+        </p>
+      </div>
+      <div class="col-12 col-md-4 text-md-end">
+        <a href="#disclaimerModal" class="btn btn-outline-danger fw-bold px-4 py-2 rounded-pill" data-bs-toggle="modal" data-bs-target="#disclaimerModal">
+          <i class="bi bi-info-circle me-1"></i> Read Safety Policy
+        </a>
+      </div>
+    </div>
+  </section>
+
+</div>
+{% endblock %}

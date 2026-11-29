@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block title %}System Error (500) - {{ _t('app_title') }}{% endblock %}
+
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="p-4 p-md-5 bg-white rounded-4 border shadow-sm mx-auto my-4" style="max-width: 540px;">
+    <div class="display-1 fw-bold text-danger mb-3">500</div>
+    <h1 class="h4 fw-bold text-dark mb-2">Internal Service Encountered an Issue</h1>
+    <p class="text-muted small mb-4">
+      An unexpected error occurred while processing your request. Please try again or return to the main search.
+    </p>
+    <div class="d-flex justify-content-center gap-2">
+      <a href="{{ url_for('main.home') }}" class="btn btn-teal text-white px-4 fw-bold">
+        <i class="bi bi-house me-1"></i> {{ _t('back_to_home') }}
+      </a>
+      <button type="button" class="btn btn-outline-secondary px-4 fw-bold" onclick="window.location.reload()">
+        <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+      </button>
+    </div>
+  </div>
+</div>
+{% endblock %}

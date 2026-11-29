@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+
+{% block title %}{{ _t('barcode_title') }} - {{ _t('app_title') }}{% endblock %}
+
+{% block extra_head %}
+<!-- HTML5 QR Code Scanner Library with graceful local fallback -->
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+
+  <!-- Barcode Scanner Header -->
+  <div class="text-center mb-4">
+    <div class="hero-trust-badge mb-2">
+      <i class="bi bi-upc-scan text-teal"></i>
+      <span>GS1 / EAN Barcode Verification</span>
+    </div>
+    <h1 class="h3 fw-bold text-dark mb-1">{{ _t('barcode_title') }}</h1>
+    <p class="text-muted mb-0 mx-auto" style="max-width: 550px;">{{ _t('barcode_instruction') }}</p>
+  </div>
+
+  <!-- Scanner Container Card -->
+  <div class="bg-white p-3 p-md-4 rounded-4 border shadow-sm mx-auto mb-4" style="max-width: 580px;">
+    <!-- Camera Permission Notice if blocked -->
+    <div id="camera-permission-notice" class="alert alert-warning small d-none mb-3 rounded-3">
+      <i class="bi bi-camera-video-off me-1"></i> Live camera barcode scanner unavailable or permission was blocked. Please enter barcode numbers below.
+    </div>
+
+    <!-- Live Barcode Scanner Element -->
+    <div id="barcode-reader" class="mb-3 rounded-3 overflow-hidden bg-black" style="min-height: 250px;"></div>
+
+    <!-- Live Results / Redirecting Box -->
+    <div id="barcode-result-box" class="d-none mb-3"></div>
+
+    <!-- Not Found Error Box (Exact Prompt Text) -->
+    <div id="barcode-error-box" class="alert alert-warning text-center d-none p-3 mb-3 rounded-3">
+      {{ _t('barcode_not_found') }}
+    </div>
+
+    <!-- Manual Barcode Entry -->
+    <div class="border-top pt-3">
+      <label for="barcode-manual-input" class="form-label fw-bold small text-muted">{{ _t('barcode_manual_label') }}</label>
+      <div class="input-group mb-2">
+        <span class="input-group-text bg-light"><i class="bi bi-upc"></i></span>
+        <input
+          type="text"
+          id="barcode-manual-input"
+          class="form-control form-control-lg font-monospace"
+          placeholder="{{ _t('barcode_manual_placeholder') }}"
+          maxlength="32"
+          autocomplete="off"
+        >
+        <button type="button" id="btn-verify-barcode" class="btn btn-teal text-white px-4 fw-bold">
+          {{ _t('btn_verify_barcode') }}
+        </button>
+      </div>
+      <div class="text-muted small text-center">{{ _t('barcode_supported_formats') }}</div>
+    </div>
+  </div>
+
+  <!-- Educational Note & Alternate Action (Never dead-end) -->
+  <div class="text-center mx-auto" style="max-width: 500px;">
+    <p class="small text-muted mb-3">
+      <i class="bi bi-info-circle me-1 text-teal"></i> Not all medicine packaging includes registered barcoding in standard databases. If scanning fails, simply search by name.
+    </p>
+    <a href="{{ url_for('medicine.search') }}" class="btn btn-outline-saas px-4 fw-semibold me-2">
+      <i class="bi bi-search me-1 text-teal"></i> {{ _t('btn_search_name') }}
+    </a>
+    <a href="{{ url_for('main.home') }}" class="btn btn-light border px-4">
+      <i class="bi bi-house me-1"></i> {{ _t('back_to_home') }}
+    </a>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/barcode_scanner.js') }}"></script>
+{% endblock %}
